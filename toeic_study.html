@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC Study — โปรแกรมฝึกสอบ TOEIC ด้วยตัวเอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --border: #E6E4DD;
+      --border-strong: #CFCBC0;
+      --ink: #1A1A1A;
+      --muted: #6B6A65;
+      --hover: #F2F0EA;
+      --correct: #2D6A4F;
+      --correct-bg: #F3F8F5;
+      --correct-border: #B7D5C5;
+      --wrong: #9E3B3B;
+      --wrong-bg: #FAF3F3;
+      --wrong-border: #DEC0C0;
+      --radius: 5px;
+      --font-sans: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab.active {
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom-color: var(--ink);
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    /* Main */
+    main {
+      padding: 32px 0 64px 0;
+    }
+
+    .section-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Typography */
+    h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 12px 0;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .text-sm {
+      font-size: 13px;
+    }
+
+    .text-xs {
+      font-size: 12px;
+    }
+
+    /* Surfaces & Controls */
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--hover);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: #333333;
+      border-color: #333333;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink);
+      background: var(--hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .input, .select {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 5px 9px;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--ink);
+    }
+
+    /* Sub-filter bar */
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .sub-link {
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid transparent;
+    }
+
+    .sub-link:hover {
+      color: var(--ink);
+    }
+
+    .sub-link.active {
+      color: var(--ink);
+      font-weight: 500;
+      border-bottom-color: var(--ink);
+    }
+
+    /* Overview Strip */
+    .goal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+    }
+
+    .goal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .field-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .kpi-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Study Plan */
+    .week-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .week-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      text-align: left;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-header:hover {
+      background: var(--hover);
+    }
+
+    .week-header.collapsed {
+      border-bottom: none;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      margin-top: 4px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Audio Control Bar */
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .audio-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+
+    .speed-btn:hover {
+      background: var(--hover);
+      color: var(--ink);
+    }
+
+    .speed-btn.active {
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Exam Question Cards */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .q-text {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 0 0 14px 0;
+      color: var(--ink);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 14px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .option-btn:hover {
+      background: var(--hover);
+      border-color: var(--border-strong);
+    }
+
+    .option-btn.selected {
+      border-color: var(--ink);
+      background: var(--hover);
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct-border);
+      background: var(--correct-bg);
+      color: var(--correct);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong-border);
+      background: var(--wrong-bg);
+      color: var(--wrong);
+    }
+
+    .option-letter {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      min-width: 18px;
+      padding-top: 2px;
+    }
+
+    .explanation-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .explanation-box.is-correct {
+      border-left-color: var(--correct);
+    }
+
+    .explanation-box.is-wrong {
+      border-left-color: var(--wrong);
+    }
+
+    .transcript-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    /* Reading Passage */
+    .passage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+
+    .passage-header {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .passage-body {
+      font-size: 14.5px;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .blank-marker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--bg);
+    }
+
+    /* Vocabulary Index Card */
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 28px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .flashcard:hover {
+      border-color: var(--border-strong);
+    }
+
+    .word-main {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .word-phonetic {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* Tables */
+    .minimal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .minimal-table th, .minimal-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .minimal-table th {
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--bg);
+      font-size: 12px;
+    }
+
+    .minimal-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Footer & Reset */
+    .page-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .reset-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-danger {
+      color: var(--wrong);
+    }
+
+    .text-success {
+      color: var(--correct);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: none;
+      }
+      .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .flashcard {
+        padding: 24px 20px;
+      }
+      .passage-box {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand-row">
+        <h1 class="brand-title">TOEIC Study</h1>
+        <span class="brand-sub mono" id="header-status">saved locally</span>
+      </div>
+      <nav class="nav-tabs" id="main-nav">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">ภาพรวม & แผนเรียน</button>
+        <button class="nav-tab" data-tab="listening" onclick="switchTab('listening')">ฝึกฟัง</button>
+        <button class="nav-tab" data-tab="reading" onclick="switchTab('reading')">ฝึกอ่าน</button>
+        <button class="nav-tab" data-tab="vocab" onclick="switchTab('vocab')">คำศัพท์</button>
+        <button class="nav-tab" data-tab="reference" onclick="switchTab('reference')">สูตรลัด & ข้อผิด<span class="nav-count" id="nav-mistake-count"></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section id="tab-overview" class="section-gap"></section>
+      <section id="tab-listening" class="section-gap hidden"></section>
+      <section id="tab-reading" class="section-gap hidden"></section>
+      <section id="tab-vocab" class="section-gap hidden"></section>
+      <section id="tab-reference" class="section-gap hidden"></section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ICONS (Minimal 16px inline SVG, 1.5px stroke)
+    // =========================================================================
+    const ICONS = {
+      play: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      stop: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12"/></svg>`,
+      replay: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>`,
+      audio: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`,
+      clock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`,
+      check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      left: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+      right: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+      chevronDown: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      chevronRight: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+    };
+
+    // =========================================================================
+    // DATA: 4-WEEK STUDY PLAN
+    // =========================================================================
+    const STUDY_PLAN = [
+      {
+        week: 1,
+        title: "สัปดาห์ที่ 1 — โครงสร้างข้อสอบและไวยากรณ์พื้นฐาน",
+        tasks: [
+          { id: "w1-1", day: "วันที่ 1", text: "ทำความเข้าใจโครงสร้าง 7 พาร์ต และท่องคำศัพท์หมวดออฟฟิศและการจัดการ", tab: "vocab" },
+          { id: "w1-2", day: "วันที่ 2", text: "ทบทวนตาราง Suffixes และ Parts of Speech จากหน้าสรุปย่อ", tab: "reference" },
+          { id: "w1-3", day: "วันที่ 3", text: "ฝึกฟัง Part 2 (6 ข้อ) เน้นจับคำขึ้นต้น Wh-Questions และคำลวงเสียงคล้าย", tab: "listening" },
+          { id: "w1-4", day: "วันที่ 4", text: "ทำโจทย์ Part 5 (10 ข้อ) จดจุดที่ยังไม่แม่นเรื่อง Tense และ Passive Voice", tab: "reading" },
+          { id: "w1-5", day: "วันที่ 5", text: "ทบทวนข้อที่ตอบผิดทั้งหมดในสัปดาห์แรก และท่องศัพท์ซ้ำเฉพาะคำที่ยังไม่จำ", tab: "reference" },
+        ],
+      },
+      {
+        week: 2,
+        title: "สัปดาห์ที่ 2 — บทสนทนา Part 3 และคำเชื่อมใน Part 6",
+        tasks: [
+          { id: "w2-1", day: "วันที่ 1", text: "ทบทวนคู่คำเชื่อมที่ออกสอบบ่อย (Although/Despite, During/While)", tab: "reference" },
+          { id: "w2-2", day: "วันที่ 2", text: "ฝึกฟัง Part 3 (2 บทสนทนา) ฝึกกวาดสายตาอ่านคำถามก่อนกดเล่นเสียง", tab: "listening" },
+          { id: "w2-3", day: "วันที่ 3", text: "ท่องคำศัพท์หมวดการเงินและจัดซื้อ (9 คำ) พร้อมฟังเสียงออกเสียง", tab: "vocab" },
+          { id: "w2-4", day: "วันที่ 4", text: "ฝึกทำ Part 6 (2 บทความ 8 ข้อ) เน้นการเชื่อมโยงประโยคทั้งย่อหน้า", tab: "reading" },
+          { id: "w2-5", day: "วันที่ 5", text: "ฟัง Part 3 ซ้ำโดยไม่ดูสคริปต์ และเคลียร์รายการข้อผิดพลาด", tab: "listening" },
+        ],
+      },
+      {
+        week: 3,
+        title: "สัปดาห์ที่ 3 — ประกาศ Part 4 และการอ่านจับใจความ Part 7",
+        tasks: [
+          { id: "w3-1", day: "วันที่ 1", text: "ฝึกฟัง Part 4 (2 ประกาศ 6 ข้อ) จับประเด็น ผู้พูด สถานที่ และจุดประสงค์", tab: "listening" },
+          { id: "w3-2", day: "วันที่ 2", text: "ท่องคำศัพท์หมวดการเดินทางและงานบริการ + การตลาดและบุคคล", tab: "vocab" },
+          { id: "w3-3", day: "วันที่ 3", text: "ฝึกอ่าน Part 7 (อีเมลและประกาศ) ใช้เทคนิคอ่านคำถามก่อนหาคีย์เวิร์ด", tab: "reading" },
+          { id: "w3-4", day: "วันที่ 4", text: "ฝึกฟัง Part 2–4 ซ้ำที่ความเร็ว 1.15x เพื่อเพิ่มความคล่องในการจับใจความ", tab: "listening" },
+          { id: "w3-5", day: "วันที่ 5", text: "ทบทวนรายการข้อผิดพลาดทั้งหมดและลองทำข้อที่ผิดซ้ำอีกครั้ง", tab: "reference" },
+        ],
+      },
+      {
+        week: 4,
+        title: "สัปดาห์ที่ 4 — จับเวลาจริงและปิดจุดอ่อนก่อนสอบ",
+        tasks: [
+          { id: "w4-1", day: "วันที่ 1", text: "ทำ Mini Timed Test (10 ข้อ / 10 นาที) ฝึกบริหารเวลาภายใต้ความกดดัน", tab: "reading" },
+          { id: "w4-2", day: "วันที่ 2", text: "ทบทวนคำศัพท์ทั้ง 36 คำในมุมมองตาราง และคัดกรองคำที่ยังไม่จำให้เหลือศูนย์", tab: "vocab" },
+          { id: "w4-3", day: "วันที่ 3", text: "ทบทวนตารางแบ่งเวลา 75 นาที และเช็กลิสต์กับดัก Part 2", tab: "reference" },
+          { id: "w4-4", day: "วันที่ 4", text: "ทำ Mini Timed Test ซ้ำเพื่อวัดความเร็วและความแม่นยำที่เพิ่มขึ้น", tab: "reading" },
+          { id: "w4-5", day: "วันที่ 5", text: "พักผ่อนให้เพียงพอ เตรียมบัตรประชาชนและตรวจสอบเส้นทางไปศูนย์สอบ", tab: "overview" },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // DATA: LISTENING (18 QUESTIONS: 6 PART 2, 6 PART 3, 6 PART 4)
+    // =========================================================================
+    const LISTENING_PART2 = [
+      {
+        id: "L2-1",
+        part: "Part 2",
+        prompt: "When is the quarterly budget report due?",
+        options: [
+          "By Friday afternoon at the latest.",
+          "In the main conference room.",
+          "Yes, the budget was approved.",
+        ],
+        correct: 0,
+        explanation: "คำถามขึ้นต้นด้วย When (เมื่อไร) ต้องตอบเป็นเวลา ข้อ A ถูกต้อง ส่วนข้อ B ตอบเป็นสถานที่ และข้อ C ใช้คำซ้ำ budget กับ Yes/No ซึ่งเป็นกับดัก",
+      },
+      {
+        id: "L2-2",
+        part: "Part 2",
+        prompt: "Who is responsible for updating the client database?",
+        options: [
+          "The data looks very accurate.",
+          "Ms. Chen from the IT department.",
+          "Every Monday morning.",
+        ],
+        correct: 1,
+        explanation: "คำถาม Who (ใคร) ต้องตอบเป็นบุคคลหรือแผนก ข้อ B ถูกต้อง ข้อ A ลวงด้วยคำเสียงคล้าย data/database",
+      },
+      {
+        id: "L2-3",
+        part: "Part 2",
+        prompt: "Would you like me to reserve a shuttle to the airport?",
+        options: [
+          "The flight departs at 6:30.",
+          "No thanks, a colleague is giving me a ride.",
+          "I reserved a table for four.",
+        ],
+        correct: 1,
+        explanation: "เป็นประโยคเสนอความช่วยเหลือ ข้อ B ปฏิเสธอย่างสุภาพพร้อมเหตุผล ข้อ C ลวงด้วยคำซ้ำ reserved แต่คนละบริบท",
+      },
+      {
+        id: "L2-4",
+        part: "Part 2",
+        prompt: "Why was the product launch postponed until next month?",
+        options: [
+          "We're still waiting for final safety approval.",
+          "At the downtown convention center.",
+          "No, I haven't had lunch yet.",
+        ],
+        correct: 0,
+        explanation: "คำถาม Why (ทำไม) ต้องตอบเป็นเหตุผล ข้อ A ถูกต้อง ข้อ C เป็นกับดักเสียงคล้ายระหว่าง launch (เปิดตัว) กับ lunch (อาหารกลางวัน)",
+      },
+      {
+        id: "L2-5",
+        part: "Part 2",
+        prompt: "Didn't you receive the revised schedule this morning?",
+        options: [
+          "The train is right on schedule.",
+          "I haven't checked my e-mail yet.",
+          "Yes, I'll send it to you now.",
+        ],
+        correct: 1,
+        explanation: "คำถามปฏิเสธใน TOEIC มักตอบแบบอ้อม ข้อ B (ยังไม่ได้เช็กอีเมล) สื่อความหมายได้เป็นธรรมชาติ ข้อ A ลวงด้วยคำซ้ำ schedule",
+      },
+      {
+        id: "L2-6",
+        part: "Part 2",
+        prompt: "Where should I store the extra boxes of printer paper?",
+        options: [
+          "About twenty dollars per box.",
+          "The printer is out of ink.",
+          "Ask David—he manages the supply closet.",
+        ],
+        correct: 2,
+        explanation: "คำถาม Where สามารถตอบแบบแนะนำให้ไปถามผู้รับผิดชอบได้ ข้อ C ถูกต้อง ส่วนข้อ A และ B ลวงด้วยคำซ้ำ box และ printer",
+      },
+    ];
+
+    const LISTENING_PART3 = [
+      {
+        id: "L3-S1",
+        part: "Part 3",
+        title: "Conversation 1 — Office Equipment Repair",
+        lines: [
+          { speaker: "Woman", pitch: 1.15, text: "Hi Mark, has the technician arrived to look at the photocopier on the third floor?" },
+          { speaker: "Man", pitch: 0.88, text: "He just called to say he's stuck in heavy traffic on the highway. He expects to be here around eleven o'clock instead of ten." },
+          { speaker: "Woman", pitch: 1.15, text: "Oh, that's a problem. I need to print fifty copies of the proposal for the client meeting at eleven-thirty." },
+          { speaker: "Man", pitch: 0.88, text: "Why don't you use the large printer in the marketing department downstairs? I checked earlier and it's working fine." },
+        ],
+        questions: [
+          {
+            id: "L3-S1-Q1",
+            part: "Part 3",
+            question: "What problem does the woman mention?",
+            options: [
+              "She misplaced a client proposal.",
+              "A meeting has been rescheduled.",
+              "She needs to make copies before a meeting.",
+              "The marketing department is closed.",
+            ],
+            correct: 2,
+            explanation: "ผู้หญิงระบุว่าต้องพิมพ์เอกสาร 50 ชุดก่อนประชุมลูกค้าเวลา 11:30 น. ตรงกับข้อ C",
+          },
+          {
+            id: "L3-S1-Q2",
+            part: "Part 3",
+            question: "Why is the technician delayed?",
+            options: [
+              "He went to the wrong building.",
+              "He is waiting for a replacement part.",
+              "He is caught in traffic.",
+              "He is finishing another repair.",
+            ],
+            correct: 2,
+            explanation: "ผู้ชายบอกว่าช่างรถติดบนทางด่วน (stuck in heavy traffic) ซึ่งมีความหมายเดียวกับ caught in traffic",
+          },
+          {
+            id: "L3-S1-Q3",
+            part: "Part 3",
+            question: "What does the man suggest the woman do?",
+            options: [
+              "Postpone the client meeting",
+              "Use a printer on another floor",
+              "Call the technician directly",
+              "Send the proposal by e-mail",
+            ],
+            correct: 1,
+            explanation: "ผู้ชายแนะนำให้ไปใช้เครื่องพิมพ์ของแผนกการตลาดที่ชั้นล่าง (downstairs) ตรงกับข้อ B",
+          },
+        ],
+      },
+      {
+        id: "L3-S2",
+        part: "Part 3",
+        title: "Conversation 2 — Hotel Conference Booking",
+        lines: [
+          { speaker: "Man", pitch: 0.88, text: "Good afternoon, Grandview Hotel. How may I assist you?" },
+          { speaker: "Woman", pitch: 1.15, text: "Hello. I booked the Oak Ballroom for our company's annual seminar on June twelfth, and I'd like to increase the seating capacity from eighty to one hundred guests." },
+          { speaker: "Man", pitch: 0.88, text: "Let me check our system. Unfortunately, the Oak Ballroom only holds up to ninety people. However, the Maple Hall is available on that date and seats up to one hundred fifty." },
+          { speaker: "Woman", pitch: 1.15, text: "That sounds great. Will there be an additional charge to switch rooms?" },
+          { speaker: "Man", pitch: 0.88, text: "Since you're also ordering our full catering package, I can waive the room upgrade fee for you." },
+        ],
+        questions: [
+          {
+            id: "L3-S2-Q1",
+            part: "Part 3",
+            question: "Why is the woman calling the hotel?",
+            options: [
+              "To cancel a seminar reservation",
+              "To request catering menus",
+              "To accommodate more attendees",
+              "To ask about parking rates",
+            ],
+            correct: 2,
+            explanation: "ผู้หญิงโทรมาขอเพิ่มจำนวนที่นั่งจาก 80 เป็น 100 คน ตรงกับ accommodate more attendees",
+          },
+          {
+            id: "L3-S2-Q2",
+            part: "Part 3",
+            question: "What does the man offer to do?",
+            options: [
+              "Move the event to a larger room",
+              "Change the date of the seminar",
+              "Add extra chairs to the Oak Ballroom",
+              "Provide free audiovisual equipment",
+            ],
+            correct: 0,
+            explanation: "พนักงานเสนอให้ย้ายไปห้อง Maple Hall ซึ่งรองรับได้ 150 คน ตรงกับข้อ A",
+          },
+          {
+            id: "L3-S2-Q3",
+            part: "Part 3",
+            question: "Why will the room upgrade fee be waived?",
+            options: [
+              "The woman is a loyalty member.",
+              "The company booked a catering package.",
+              "The Oak Ballroom is under renovation.",
+              "The booking was made three months early.",
+            ],
+            correct: 1,
+            explanation: "พนักงานแจ้งว่าเนื่องจากบริษัทสั่งแพ็กเกจอาหารเต็มรูปแบบ จึงยกเว้นค่าธรรมเนียมอัปเกรดห้องให้ (waive)",
+          },
+        ],
+      },
+    ];
+
+    const LISTENING_PART4 = [
+      {
+        id: "L4-S1",
+        part: "Part 4",
+        title: "Talk 1 — Recorded Voicemail Message",
+        lines: [
+          { speaker: "Speaker", pitch: 1.0, text: "Hello Ms. Tanaka, this is Kevin from Brightline Logistics calling regarding your order number 4829. I'm pleased to let you know that the ergonomic office chairs you ordered have arrived at our warehouse two days ahead of schedule. We can deliver them to your office tomorrow between nine a.m. and noon. Please note that someone will need to sign for the shipment upon arrival. If tomorrow morning doesn't work for you, please call our dispatch desk at 555-0194 before five p.m. today so we can arrange an alternative time. Thank you." },
+        ],
+        questions: [
+          {
+            id: "L4-S1-Q1",
+            part: "Part 4",
+            question: "What is the main purpose of the message?",
+            options: [
+              "To apologize for a shipping delay",
+              "To confirm an earlier-than-expected delivery",
+              "To request payment for an invoice",
+              "To advertise new office furniture",
+            ],
+            correct: 1,
+            explanation: "ผู้พูดแจ้งว่าสินค้ามาถึงคลังเร็วกว่ากำหนด 2 วัน (two days ahead of schedule) และพร้อมจัดส่งพรุ่งนี้",
+          },
+          {
+            id: "L4-S1-Q2",
+            part: "Part 4",
+            question: "What is required when the items arrive?",
+            options: [
+              "A credit card payment",
+              "A photo identification",
+              "A signature from a recipient",
+              "An assembly technician",
+            ],
+            correct: 2,
+            explanation: "ผู้พูดเน้นว่าต้องมีผู้เซ็นรับสินค้าเมื่อของมาถึง (sign for the shipment upon arrival)",
+          },
+          {
+            id: "L4-S1-Q3",
+            part: "Part 4",
+            question: "When should Ms. Tanaka call the dispatch desk?",
+            options: [
+              "Only if she needs to reschedule",
+              "Immediately after receiving the chairs",
+              "Tomorrow morning before nine a.m.",
+              "To verify her order number",
+            ],
+            correct: 0,
+            explanation: "ให้โทรกลับเฉพาะกรณีไม่สะดวกในเช้าวันพรุ่งนี้เพื่อจัดตารางเวลาใหม่ (arrange an alternative time)",
+          },
+        ],
+      },
+      {
+        id: "L4-S2",
+        part: "Part 4",
+        title: "Talk 2 — Company Staff Announcement",
+        lines: [
+          { speaker: "Speaker", pitch: 1.0, text: "Attention all staff members. Starting next Monday, the north parking garage will be closed for three days so that contractors can resurface the entrance ramp and repaint the parking lines. During this period, employees are encouraged to park in the east lot behind the cafeteria, where additional spaces have been reserved for our company. Also, please remember to display your updated green parking permit on your dashboard, as security will be checking vehicles at the gate. If you haven't picked up your new permit yet, please stop by the Human Resources office by Friday afternoon." },
+        ],
+        questions: [
+          {
+            id: "L4-S2-Q1",
+            part: "Part 4",
+            question: "Why will the north parking garage be closed?",
+            options: [
+              "A new security gate is being installed.",
+              "Maintenance work is being performed.",
+              "A company event will be held there.",
+              "The building lease has expired.",
+            ],
+            correct: 1,
+            explanation: "ผู้รับเหมาจะปรับผิวทางลาดและตีเส้นจอดรถใหม่ ซึ่งคืองานซ่อมบำรุง (Maintenance work)",
+          },
+          {
+            id: "L4-S2-Q2",
+            part: "Part 4",
+            question: "Where should employees park starting next Monday?",
+            options: [
+              "Along the main street",
+              "In the visitor section",
+              "In the east lot behind the cafeteria",
+              "Near the Human Resources office",
+            ],
+            correct: 2,
+            explanation: "ประกาศแนะนำให้ไปจอดที่ลานฝั่งตะวันออกหลังโรงอาหาร (east lot behind the cafeteria)",
+          },
+          {
+            id: "L4-S2-Q3",
+            part: "Part 4",
+            question: "What are employees reminded to do?",
+            options: [
+              "Arrive thirty minutes early",
+              "Register their license plates online",
+              "Display their updated parking permit",
+              "Submit a travel reimbursement form",
+            ],
+            correct: 2,
+            explanation: "เตือนให้วางบัตรอนุญาตจอดรถสีเขียวฉบับใหม่ไว้บนหน้าปัดรถ (display your updated green parking permit)",
+          },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // DATA: READING (PART 5: 10, PART 6: 2x4=8, PART 7: 7)
+    // =========================================================================
+    const READING_PART5 = [
+      {
+        id: "R5-1",
+        part: "Part 5",
+        question: "The new software update will significantly improve the ______ of our customer support team.",
+        options: ["efficient", "efficiently", "efficiency", "efficiencies"],
+        correct: 2,
+        explanation: "โครงสร้าง the ______ of ต้องเติมคำนาม (Noun) และ efficiency เป็นนามนับไม่ได้ที่ตรงบริบทที่สุด",
+      },
+      {
+        id: "R5-2",
+        part: "Part 5",
+        question: "______ the heavy rain, the outdoor charity concert attracted over two thousand visitors.",
+        options: ["Although", "Despite", "However", "Because"],
+        correct: 1,
+        explanation: "ด้านหลังคือกลุ่มคำนาม (the heavy rain) ไม่ใช่ประโยค จึงต้องใช้ Preposition คือ Despite ส่วน Although/Because ต้องตามด้วย S + V",
+      },
+      {
+        id: "R5-3",
+        part: "Part 5",
+        question: "By the time the CEO arrives at the branch office, the managers ______ the quarterly presentation.",
+        options: ["will have finalized", "finalized", "are finalizing", "have finalized"],
+        correct: 0,
+        explanation: "โครงสร้าง By the time + Present Simple ใช้คู่กับ Future Perfect (will have + V3)",
+      },
+      {
+        id: "R5-4",
+        part: "Part 5",
+        question: "All expense reports must ______ to the accounting department no later than the fifth of each month.",
+        options: ["submit", "submitting", "be submitted", "have submitted"],
+        correct: 2,
+        explanation: "ประธานคือรายงานค่าใช้จ่ายซึ่งต้องถูกส่ง จึงใช้ Passive Voice หลัง Modal Verb: must + be + V3",
+      },
+      {
+        id: "R5-5",
+        part: "Part 5",
+        question: "Applicants for the senior architect position must have at least five years of ______ experience.",
+        options: ["relevant", "reluctant", "redundant", "resident"],
+        correct: 0,
+        explanation: "relevant experience แปลว่า ประสบการณ์ที่เกี่ยวข้อง (reluctant = ลังเล, redundant = ซ้ำซ้อน)",
+      },
+      {
+        id: "R5-6",
+        part: "Part 5",
+        question: "The consultant ______ recommendations helped reduce our shipping costs has been hired for another project.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "ด้านหลังคือคำนาม recommendations แสดงความเป็นเจ้าของ (คำแนะนำของที่ปรึกษา) ใช้ whose + Noun",
+      },
+      {
+        id: "R5-7",
+        part: "Part 5",
+        question: "A series of workshops on digital marketing ______ scheduled to take place next month.",
+        options: ["are", "is", "were", "have been"],
+        correct: 1,
+        explanation: "ประธานหลักคือ A series (เอกพจน์) และมีคำบอกเวลาอนาคต next month จึงใช้กริยาเอกพจน์ is",
+      },
+      {
+        id: "R5-8",
+        part: "Part 5",
+        question: "Please review the contract terms ______ before signing the final agreement.",
+        options: ["care", "careful", "carefully", "carefulness"],
+        correct: 2,
+        explanation: "ประโยคสมบูรณ์แล้ว ต้องการ Adverb (carefully) มาขยายกริยา review",
+      },
+      {
+        id: "R5-9",
+        part: "Part 5",
+        question: "If the supplier ______ the raw materials on time, production would not have been delayed.",
+        options: ["delivers", "delivered", "had delivered", "would deliver"],
+        correct: 2,
+        explanation: "If-Clause Type 3 ประโยคหลักเป็น would not have been delayed ดังนั้นส่วนเงื่อนไขใช้ Past Perfect (had + V3)",
+      },
+      {
+        id: "R5-10",
+        part: "Part 5",
+        question: "To ______ with the new data privacy regulations, all employees must complete an online training module.",
+        options: ["comply", "rely", "apply", "supply"],
+        correct: 0,
+        explanation: "comply with แปลว่า ปฏิบัติตาม (กฎระเบียบ/ข้อบังคับ) เป็นคำศัพท์คู่บุพบทที่ออกสอบประจำ",
+      },
+    ];
+
+    const READING_PART6 = [
+      {
+        id: "R6-P1",
+        title: "Passage 1 — Internal E-mail: Office Relocation",
+        header: "To: All Staff\nFrom: Facilities Management\nSubject: Upcoming Office Relocation",
+        bodyParts: [
+          "Dear Team,\n\nWe are pleased to announce that our headquarters will officially relocate to the Harborview Tower on October 15. The new workspace features modern meeting rooms and convenient access to public transportation. ",
+          "[1]",
+          " the move takes place over the weekend, we expect minimal disruption to daily operations.\n\nTo ensure a smooth transition, all employees are asked to pack their personal belongings into the labeled boxes ",
+          "[2]",
+          " by the facilities team no later than 4:00 P.M. on Friday, October 12. ",
+          "[3]",
+          " Please do not pack any desktop monitors, as the IT department will handle all computer equipment separately.\n\nShould you have any questions regarding building access cards, please ",
+          "[4]",
+          " our office at extension 204.",
+        ],
+        questions: [
+          {
+            id: "R6-1",
+            part: "Part 6",
+            question: "ช่องว่าง [1]",
+            options: ["Because", "During", "Despite", "Unless"],
+            correct: 0,
+            explanation: "ตามด้วยประโยคสมบูรณ์และแสดงเหตุผล (เพราะย้ายช่วงสุดสัปดาห์จึงกระทบน้อย) ใช้ Because",
+          },
+          {
+            id: "R6-2",
+            part: "Part 6",
+            question: "ช่องว่าง [2]",
+            options: ["providing", "provided", "provide", "provision"],
+            correct: 1,
+            explanation: "ลดรูป Relative Clause (boxes which are provided by...) กล่องที่ถูกจัดเตรียมไว้ให้ ใช้ V3 (provided)",
+          },
+          {
+            id: "R6-3",
+            part: "Part 6",
+            question: "ช่องว่าง [3] (Sentence Insertion)",
+            options: [
+              "The cafeteria on the fifth floor serves breakfast daily.",
+              "These boxes are currently available near the reception desk.",
+              "Our annual holiday party will be held in December.",
+              "The previous building was constructed in 1995.",
+            ],
+            correct: 1,
+            explanation: "ประโยคก่อนหน้าพูดถึง the labeled boxes ดังนั้นประโยคที่เชื่อมโยงได้ตรงที่สุดคือ These boxes...",
+          },
+          {
+            id: "R6-4",
+            part: "Part 6",
+            question: "ช่องว่าง [4]",
+            options: ["contact", "contacted", "contacting", "contacts"],
+            correct: 0,
+            explanation: "หลัง please ในประโยคขอร้องใช้กริยาช่อง 1 ไม่ผัน (contact)",
+          },
+        ],
+      },
+      {
+        id: "R6-P2",
+        title: "Passage 2 — Customer Notice: Loyalty Program",
+        header: "From: Crestline Bookstore\nDate: April 8\nSubject: Updates to Your Membership Benefits",
+        bodyParts: [
+          "Dear Valued Member,\n\nBeginning May 1, Crestline Bookstore is introducing an upgraded rewards program designed to offer greater ",
+          "[5]",
+          " every time you shop with us. Under the new tier system, members will earn two points for every dollar spent both in-store and online.\n\n",
+          "[6]",
+          " points can be redeemed for store vouchers or free express shipping on any order. ",
+          "[7]",
+          " Your current point balance will transfer automatically to your updated account without any action required on your part.\n\nWe appreciate your continued ",
+          "[8]",
+          " and look forward to welcoming you at our stores soon.",
+        ],
+        questions: [
+          {
+            id: "R6-5",
+            part: "Part 6",
+            question: "ช่องว่าง [5]",
+            options: ["flexible", "flexibly", "flexibility", "flexibilities"],
+            correct: 2,
+            explanation: "หลังคำคุณศัพท์ greater ต้องตามด้วยคำนาม (Noun) คือ flexibility (ความยืดหยุ่น)",
+          },
+          {
+            id: "R6-6",
+            part: "Part 6",
+            question: "ช่องว่าง [6]",
+            options: ["Accumulate", "Accumulated", "Accumulating", "Accumulation"],
+            correct: 1,
+            explanation: "ขยายคำนาม points ในความหมายที่ถูกสะสมไว้แล้ว ใช้ Past Participle (Accumulated points)",
+          },
+          {
+            id: "R6-7",
+            part: "Part 6",
+            question: "ช่องว่าง [7] (Sentence Insertion)",
+            options: [
+              "In addition, points will no longer expire at the end of the calendar year.",
+              "Our downtown branch is currently hiring part-time cashiers.",
+              "Please return any damaged books within seven days.",
+              "The author signing event has been moved to Saturday.",
+            ],
+            correct: 0,
+            explanation: "ย่อหน้านี้กล่าวถึงสิทธิประโยชน์และการใช้คะแนนสะสม ข้อ A (คะแนนจะไม่หมดอายุสิ้นปี) ต่อเนื่องกับเนื้อหาที่สุด",
+          },
+          {
+            id: "R6-8",
+            part: "Part 6",
+            question: "ช่องว่าง [8]",
+            options: ["patronage", "patron", "patronize", "patronizing"],
+            correct: 0,
+            explanation: "หลังคำคุณศัพท์ continued ต้องใช้คำนาม patronage (การอุดหนุนอย่างต่อเนื่อง) เป็นสำนวนจดหมายธุรกิจมาตรฐาน",
+          },
+        ],
+      },
+    ];
+
+    const READING_PART7 = [
+      {
+        id: "R7-P1",
+        title: "Passage 1 — Business E-mail",
+        header: "From: Elena Morales <e.morales@verveprint.com>\nTo: Daniel Park <dpark@summitdesign.co>\nDate: March 4\nSubject: Revised Proof for Spring Catalog",
+        body: `Dear Mr. Park,
+
+Thank you for sending the updated layout for the Summit Design Spring Catalog. Our production team has reviewed the files and confirmed that the image resolution and color profiles now meet our commercial printing standards.
+
+However, we noticed that the page count increased from 32 pages to 36 pages in this version. As a result, the total printing cost for 5,000 copies will rise by $450, bringing the updated total to $3,850. In addition, we will need your final written approval by 2:00 P.M. tomorrow (March 5) in order to keep your original delivery date of March 18.
+
+If you would prefer to remove four pages to stay within your original budget, please let me know as soon as possible.
+
+Sincerely,
+Elena Morales
+Account Manager, Verve Print Services`,
+        questions: [
+          {
+            id: "R7-P1-Q1",
+            part: "Part 7",
+            question: "What is the main purpose of the e-mail?",
+            options: [
+              "To apologize for a printing error",
+              "To inform a client about a price adjustment and deadline",
+              "To announce a delay in paper shipments",
+              "To offer a discount on bulk catalog orders",
+            ],
+            correct: 1,
+            explanation: "อีเมลแจ้งให้ลูกค้าทราบเรื่องราคาที่ปรับขึ้น $450 และกำหนดส่งการอนุมัติภายในบ่าย 2 โมงวันพรุ่งนี้",
+          },
+          {
+            id: "R7-P1-Q2",
+            part: "Part 7",
+            question: "What was the original estimated cost for printing the catalogs?",
+            options: ["$450", "$3,400", "$3,850", "$4,300"],
+            correct: 1,
+            explanation: "ราคาปรับเพิ่มขึ้น $450 จนยอดใหม่เป็น $3,850 ดังนั้นราคาเดิมคือ 3,850 - 450 = $3,400",
+          },
+          {
+            id: "R7-P1-Q3",
+            part: "Part 7",
+            question: "What must Mr. Park do to receive the catalogs on March 18?",
+            options: [
+              "Pay a rush delivery fee",
+              "Submit higher-resolution images",
+              "Send written approval by March 5 at 2:00 P.M.",
+              "Visit the Verve Print Services office",
+            ],
+            correct: 2,
+            explanation: "ย่อหน้าสองระบุชัดเจนว่าต้องส่งการอนุมัติเป็นลายลักษณ์อักษรภายใน 14:00 น. วันที่ 5 มีนาคม",
+          },
+        ],
+      },
+      {
+        id: "R7-P2",
+        title: "Passage 2 — Conference Notice & Schedule",
+        header: "METRO TECH CONFERENCE — WORKSHOP SCHEDULE (MAY 14)\nLocation: Riverfront Convention Center, Hall B",
+        body: `09:00 – 10:30 | AI Tools for Small Businesses      | Room 201 | Dr. Hannah Cho
+10:45 – 12:15 | Cybersecurity Essentials for Teams | Room 204 | Marcus Vance
+12:15 – 13:30 | Networking Lunch (Complimentary)   | Atrium   | All Registered Guests
+13:30 – 15:00 | Sustainable Supply Chain Logistics | Room 201 | Priya Nair
+15:15 – 16:45 | Cloud Migration Case Studies       | Room 208 | David Lindqvist
+
+Important Notice:
+- Seating in each workshop room is limited to 60 participants on a first-come, first-served basis.
+- Attendees who wish to receive a Certificate of Completion must attend at least three workshops and scan their badge at the entrance of each room.
+- Presentation slides will be available for download on the conference portal starting May 16.`,
+        questions: [
+          {
+            id: "R7-P2-Q1",
+            part: "Part 7",
+            question: "Which room will host two workshops during the conference?",
+            options: ["Room 201", "Room 204", "Room 208", "The Atrium"],
+            correct: 0,
+            explanation: "Room 201 จัด 2 รอบคือ 09:00–10:30 และ 13:30–15:00",
+          },
+          {
+            id: "R7-P2-Q2",
+            part: "Part 7",
+            question: "What is true about the lunch session?",
+            options: [
+              "It requires an extra ticket.",
+              "It is free for registered attendees.",
+              "It will be held in Room 204.",
+              "It lasts for two hours.",
+            ],
+            correct: 1,
+            explanation: "Complimentary แปลว่า ฟรี / ไม่มีค่าใช้จ่าย ตรงกับข้อ B",
+          },
+          {
+            id: "R7-P2-Q3",
+            part: "Part 7",
+            question: "How can an attendee earn a Certificate of Completion?",
+            options: [
+              "By downloading the presentation slides on May 16",
+              "By reserving a seat two weeks in advance",
+              "By attending at least three workshops and scanning their badge",
+              "By submitting a feedback form at the Atrium",
+            ],
+            correct: 2,
+            explanation: "ข้อที่ 2 ของประกาศระบุว่าต้องเข้าอย่างน้อย 3 เวิร์กชอปและสแกนบัตรหน้าห้อง",
+          },
+          {
+            id: "R7-P2-Q4",
+            part: "Part 7",
+            question: "When can participants access the presentation slides?",
+            options: ["On May 14", "On May 15", "Starting May 16", "Immediately after each session"],
+            correct: 2,
+            explanation: "บรรทัดสุดท้ายระบุว่าเปิดให้ดาวน์โหลดบนพอร์ทัลตั้งแต่วันที่ 16 พฤษภาคม",
+          },
+        ],
+      },
+    ];
+
+    // Mini Timed Test (10 mixed questions: 6 from Part 5 + 4 from Part 6/7)
+    const TIMED_TEST_QUESTIONS = [
+      ...READING_PART5.slice(0, 6),
+      ...READING_PART6[0].questions.slice(0, 2),
+      ...READING_PART7[0].questions.slice(0, 2),
+    ];
+
+    // =========================================================================
+    // DATA: VOCABULARY (36 WORDS ACROSS 4 CATEGORIES)
+    // =========================================================================
+    const VOCAB_CATEGORIES = [
+      "ทั้งหมด",
+      "ออฟฟิศและการจัดการ",
+      "การเงินและจัดซื้อ",
+      "การเดินทางและงานบริการ",
+      "การตลาดและบุคคล",
+    ];
+
+    const VOCAB_LIST = [
+      // ออฟฟิศและการจัดการ (9)
+      { id: "v1", word: "streamline", pos: "v.", phonetic: "/ˈstriːm.laɪn/", category: "ออฟฟิศและการจัดการ", meaning: "ปรับกระบวนการให้คล่องตัวและมีประสิทธิภาพ", example: "The new software helped streamline our approval workflow.", thExample: "ซอฟต์แวร์ใหม่ช่วยให้ขั้นตอนการอนุมัติของเราคล่องตัวขึ้น" },
+      { id: "v2", word: "supervise", pos: "v.", phonetic: "/ˈsuː.pər.vaɪz/", category: "ออฟฟิศและการจัดการ", meaning: "ควบคุมดูแล, กำกับงาน", example: "Ms. Ortiz will supervise the summer internship program.", thExample: "คุณออร์ติซจะดูแลโครงการฝึกงานภาคฤดูร้อน" },
+      { id: "v3", word: "collaborate", pos: "v.", phonetic: "/kəˈlæb.ə.reɪt/", category: "ออฟฟิศและการจัดการ", meaning: "ร่วมมือกันทำงาน", example: "Design and engineering collaborated closely on the prototype.", thExample: "ฝ่ายออกแบบและวิศวกรรมร่วมมือกันอย่างใกล้ชิดในการทำต้นแบบ" },
+      { id: "v4", word: "agenda", pos: "n.", phonetic: "/əˈdʒen.də/", category: "ออฟฟิศและการจัดการ", meaning: "วาระการประชุม", example: "The first item on today's agenda is the Q3 budget.", thExample: "วาระแรกของการประชุมวันนี้คืองบประมาณไตรมาสที่ 3" },
+      { id: "v5", word: "adjourn", pos: "v.", phonetic: "/əˈdʒɜːrn/", category: "ออฟฟิศและการจัดการ", meaning: "ปิดหรือพักการประชุม", example: "The chairperson adjourned the meeting at 4:30 P.M.", thExample: "ประธานปิดการประชุมเมื่อเวลา 16:30 น." },
+      { id: "v6", word: "postpone", pos: "v.", phonetic: "/poʊstˈpoʊn/", category: "ออฟฟิศและการจัดการ", meaning: "เลื่อนออกไป", example: "The board meeting was postponed until next Tuesday.", thExample: "การประชุมคณะกรรมการถูกเลื่อนออกไปเป็นวันอังคารหน้า" },
+      { id: "v7", word: "mandatory", pos: "adj.", phonetic: "/ˈmæn.də.tɔːr.i/", category: "ออฟฟิศและการจัดการ", meaning: "ที่บังคับ, จำเป็นต้องทำ", example: "Attendance at the safety briefing is mandatory for all staff.", thExample: "พนักงานทุกคนจำเป็นต้องเข้าร่วมการอบรมความปลอดภัย" },
+      { id: "v8", word: "tentative", pos: "adj.", phonetic: "/ˈten.tə.tɪv/", category: "ออฟฟิศและการจัดการ", meaning: "ชั่วคราว, ยังไม่แน่นอน", example: "We have set a tentative date of June 10 for the launch.", thExample: "เราได้กำหนดวันเปิดตัวเบื้องต้นไว้เป็นวันที่ 10 มิถุนายน" },
+      { id: "v9", word: "outdated", pos: "adj.", phonetic: "/ˌaʊtˈdeɪ.tɪd/", category: "ออฟฟิศและการจัดการ", meaning: "ล้าสมัย", example: "The factory plans to replace its outdated machinery next year.", thExample: "โรงงานวางแผนจะเปลี่ยนเครื่องจักรที่ล้าสมัยในปีหน้า" },
+
+      // การเงินและจัดซื้อ (9)
+      { id: "v10", word: "reimburse", pos: "v.", phonetic: "/ˌriː.ɪmˈbɜːrs/", category: "การเงินและจัดซื้อ", meaning: "ชดเชยเงินคืน, เบิกจ่ายคืน", example: "The firm will reimburse employees for approved travel costs.", thExample: "บริษัทจะเบิกจ่ายคืนค่าเดินทางที่ได้รับอนุมัติให้พนักงาน" },
+      { id: "v11", word: "invoice", pos: "n.", phonetic: "/ˈɪn.vɔɪs/", category: "การเงินและจัดซื้อ", meaning: "ใบแจ้งหนี้, ใบกำกับสินค้า", example: "Please settle the attached invoice within thirty days.", thExample: "กรุณาชำระเงินตามใบแจ้งหนี้ที่แนบมาภายใน 30 วัน" },
+      { id: "v12", word: "revenue", pos: "n.", phonetic: "/ˈrev.ə.nuː/", category: "การเงินและจัดซื้อ", meaning: "รายได้ขององค์กร", example: "Annual revenue rose by twelve percent after the expansion.", thExample: "รายได้ประจำปีเพิ่มขึ้น 12 เปอร์เซ็นต์หลังการขยายสาขา" },
+      { id: "v13", word: "allocate", pos: "v.", phonetic: "/ˈæl.ə.keɪt/", category: "การเงินและจัดซื้อ", meaning: "จัดสรร (งบประมาณ/ทรัพยากร)", example: "Additional funds were allocated to research and development.", thExample: "งบประมาณเพิ่มเติมถูกจัดสรรให้กับฝ่ายวิจัยและพัฒนา" },
+      { id: "v14", word: "negotiate", pos: "v.", phonetic: "/nəˈɡoʊ.ʃi.eɪt/", category: "การเงินและจัดซื้อ", meaning: "เจรจาต่อรอง", example: "Both parties met to negotiate the terms of the lease.", thExample: "ทั้งสองฝ่ายพบปะกันเพื่อเจรจาเงื่อนไขสัญญาเช่า" },
+      { id: "v15", word: "comply", pos: "v.", phonetic: "/kəmˈplaɪ/", category: "การเงินและจัดซื้อ", meaning: "ปฏิบัติตาม (กฎ/สัญญา)", example: "All suppliers must comply with local safety regulations.", thExample: "ผู้จัดจำหน่ายทุกรายต้องปฏิบัติตามกฎความปลอดภัยท้องถิ่น" },
+      { id: "v16", word: "waive", pos: "v.", phonetic: "/weɪv/", category: "การเงินและจัดซื้อ", meaning: "ยกเว้น (ค่าธรรมเนียม/เงื่อนไข)", example: "The bank agreed to waive the late fee for first-time clients.", thExample: "ธนาคารตกลงยกเว้นค่าธรรมเนียมล่าช้าให้ลูกค้าใหม่" },
+      { id: "v17", word: "inventory", pos: "n.", phonetic: "/ˈɪn.vən.tɔːr.i/", category: "การเงินและจัดซื้อ", meaning: "สินค้าคงคลัง", example: "The warehouse will close early to conduct an inventory check.", thExample: "คลังสินค้าจะปิดเร็วขึ้นเพื่อทำการตรวจนับสินค้าคงคลัง" },
+      { id: "v18", word: "expedite", pos: "v.", phonetic: "/ˈek.spə.daɪt/", category: "การเงินและจัดซื้อ", meaning: "เร่งรัดให้เร็วขึ้น", example: "We paid an extra fee to expedite the delivery of spare parts.", thExample: "เราจ่ายค่าธรรมเนียมเพิ่มเพื่อเร่งการจัดส่งอะไหล่" },
+
+      // การเดินทางและงานบริการ (9)
+      { id: "v19", word: "itinerary", pos: "n.", phonetic: "/aɪˈtɪn.ə.rer.i/", category: "การเดินทางและงานบริการ", meaning: "กำหนดการเดินทาง", example: "The travel agent e-mailed the final itinerary for Tokyo.", thExample: "ตัวแทนท่องเที่ยวส่งกำหนดการเดินทางฉบับสมบูรณ์สำหรับโตเกียวทางอีเมล" },
+      { id: "v20", word: "accommodate", pos: "v.", phonetic: "/əˈkɑː.mə.deɪt/", category: "การเดินทางและงานบริการ", meaning: "รองรับ, จัดที่พักหรือที่นั่งให้", example: "The auditorium can accommodate up to five hundred guests.", thExample: "หอประชุมสามารถรองรับแขกได้สูงสุด 500 คน" },
+      { id: "v21", word: "complimentary", pos: "adj.", phonetic: "/ˌkɑːm.pləˈmen.tər.i/", category: "การเดินทางและงานบริการ", meaning: "ฟรี, อภินันทนาการ", example: "Hotel guests receive complimentary breakfast and Wi-Fi.", thExample: "แขกของโรงแรมจะได้รับอาหารเช้าและไวไฟฟรี" },
+      { id: "v22", word: "depart", pos: "v.", phonetic: "/dɪˈpɑːrt/", category: "การเดินทางและงานบริการ", meaning: "ออกเดินทาง", example: "The airport shuttle departs from Terminal 2 every twenty minutes.", thExample: "รถรับส่งสนามบินออกจากอาคาร 2 ทุก 20 นาที" },
+      { id: "v23", word: "confirm", pos: "v.", phonetic: "/kənˈfɜːrm/", category: "การเดินทางและงานบริการ", meaning: "ยืนยัน", example: "Please call the front desk to confirm your reservation.", thExample: "กรุณาโทรติดต่อแผนกต้อนรับเพื่อยืนยันการจองของคุณ" },
+      { id: "v24", word: "beverage", pos: "n.", phonetic: "/ˈbev.ər.ɪdʒ/", category: "การเดินทางและงานบริการ", meaning: "เครื่องดื่ม", example: "Light refreshments and beverages will be served in the lobby.", thExample: "ของว่างและเครื่องดื่มจะให้บริการที่บริเวณล็อบบี้" },
+      { id: "v25", word: "renovate", pos: "v.", phonetic: "/ˈren.ə.veɪt/", category: "การเดินทางและงานบริการ", meaning: "ปรับปรุงซ่อมแซมอาคาร/สถานที่", example: "The hotel closed its west wing to renovate the guest rooms.", thExample: "โรงแรมปิดปีกตะวันตกเพื่อปรับปรุงห้องพัก" },
+      { id: "v26", word: "reimbursement", pos: "n.", phonetic: "/ˌriː.ɪmˈbɜːrs.mənt/", category: "การเดินทางและงานบริการ", meaning: "การเบิกจ่ายคืนเงิน", example: "Keep all taxi receipts to apply for travel reimbursement.", thExample: "เก็บใบเสร็จแท็กซี่ทั้งหมดไว้เพื่อขอเบิกคืนค่าเดินทาง" },
+      { id: "v27", word: "delay", pos: "n./v.", phonetic: "/dɪˈleɪ/", category: "การเดินทางและงานบริการ", meaning: "ความล่าช้า, ทำให้ล่าช้า", example: "Heavy fog caused a two-hour delay for departing flights.", thExample: "หมอกหนาทำให้เที่ยวบินขาออกล่าช้าไปสองชั่วโมง" },
+
+      // การตลาดและบุคคล (9)
+      { id: "v28", word: "applicant", pos: "n.", phonetic: "/ˈæp.lɪ.kənt/", category: "การตลาดและบุคคล", meaning: "ผู้สมัครงาน", example: "Each applicant must submit a résumé and two references.", thExample: "ผู้สมัครแต่ละคนต้องส่งประวัติย่อและบุคคลอ้างอิงสองท่าน" },
+      { id: "v29", word: "proficient", pos: "adj.", phonetic: "/prəˈfɪʃ.ənt/", category: "การตลาดและบุคคล", meaning: "เชี่ยวชาญ, ชำนาญ", example: "The role requires someone proficient in data analysis tools.", thExample: "ตำแหน่งนี้ต้องการผู้ที่เชี่ยวชาญเครื่องมือวิเคราะห์ข้อมูล" },
+      { id: "v30", word: "eligible", pos: "adj.", phonetic: "/ˈel.ɪ.dʒə.bəl/", category: "การตลาดและบุคคล", meaning: "มีคุณสมบัติเหมาะสม, มีสิทธิ์", example: "Full-time employees are eligible for health insurance benefits.", thExample: "พนักงานประจำมีสิทธิ์ได้รับสวัสดิการประกันสุขภาพ" },
+      { id: "v31", word: "evaluate", pos: "v.", phonetic: "/ɪˈvæl.ju.eɪt/", category: "การตลาดและบุคคล", meaning: "ประเมินผล", example: "Managers evaluate staff performance at the end of the year.", thExample: "ผู้จัดการประเมินผลงานของพนักงานในช่วงสิ้นปี" },
+      { id: "v32", word: "incentive", pos: "n.", phonetic: "/ɪnˈsen.tɪv/", category: "การตลาดและบุคคล", meaning: "สิ่งจูงใจ, โบนัสกระตุ้น", example: "The company offers a cash incentive for exceeding sales goals.", thExample: "บริษัทมอบโบนัสเงินสดเป็นสิ่งจูงใจเมื่อทำยอดขายเกินเป้า" },
+      { id: "v33", word: "merchandise", pos: "n.", phonetic: "/ˈmɜːr.tʃən.daɪs/", category: "การตลาดและบุคคล", meaning: "สินค้า (นามนับไม่ได้)", example: "Damaged merchandise can be returned within fourteen days.", thExample: "สินค้าที่ชำรุดสามารถส่งคืนได้ภายใน 14 วัน" },
+      { id: "v34", word: "promotional", pos: "adj.", phonetic: "/prəˈmoʊ.ʃən.əl/", category: "การตลาดและบุคคล", meaning: "เพื่อส่งเสริมการขาย", example: "Customers received a promotional voucher for twenty percent off.", thExample: "ลูกค้าได้รับบัตรกำนัลส่งเสริมการขายส่วนลด 20 เปอร์เซ็นต์" },
+      { id: "v35", word: "exceed", pos: "v.", phonetic: "/ɪkˈsiːd/", category: "การตลาดและบุคคล", meaning: "เกินกว่า (เป้าหมาย/ขีดจำกัด)", example: "Second-quarter sales exceeded our initial projections.", thExample: "ยอดขายไตรมาสที่สองสูงเกินกว่าที่คาดการณ์ไว้เดิม" },
+      { id: "v36", word: "warranty", pos: "n.", phonetic: "/ˈwɔːr.ən.ti/", category: "การตลาดและบุคคล", meaning: "การรับประกันสินค้า", example: "Every laptop comes with a two-year limited warranty.", thExample: "แล็ปท็อปทุกเครื่องมาพร้อมการรับประกันแบบจำกัด 2 ปี" },
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "toeic_study_minimal_v1";
+
+    function getDefaultExamDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 30);
+      return d.toISOString().split("T")[0];
+    }
+
+    function getDefaultState() {
+      return {
+        targetScore: 750,
+        examDate: getDefaultExamDate(),
+        completedTasks: [],
+        answers: {}, // { qId: { selected, correct } }
+        vocabMastered: {}, // { vId: true | false }
+        mistakes: [], // [{ id, part, question, options, correct, userSelected, explanation }]
+      };
+    }
+
+    let state = loadState();
+
+    // Transient UI State
+    let activeTab = "overview";
+    let collapsedWeeks = {};
+    let confirmingReset = false;
+
+    let listeningFilter = "all"; // all, part2, part3, part4
+    let speechRate = 1.0;
+    let selectedVoiceURI = "";
+    let availableVoices = [];
+    let isSpeaking = false;
+    let activeAudioId = null;
+    let openTranscripts = {};
+
+    let readingSub = "part5"; // part5, part6, part7, timed
+    let timedAnswers = {};
+    let timedSubmitted = false;
+    let timedRemaining = 600; // 10:00
+    let timedRunning = false;
+    let timedInterval = null;
+
+    let vocabCat = "ทั้งหมด";
+    let vocabUnmasteredOnly = false;
+    let vocabView = "card"; // card, table
+    let vocabIdx = 0;
+    let vocabRevealed = false;
+    let vocabFiltered = [...VOCAB_LIST];
+
+    let refSub = "mistakes"; // mistakes, cheatsheet
+    let retryingMistakeId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateNavMistakeCount();
+    }
+
+    function updateNavMistakeCount() {
+      const el = document.getElementById("nav-mistake-count");
+      if (!el) return;
+      el.textContent = state.mistakes.length > 0 ? `(${state.mistakes.length})` : "";
+    }
+
+    function recordAnswer(q, selectedIdx) {
+      const isCorrect = selectedIdx === q.correct;
+      state.answers[q.id] = { selected: selectedIdx, correct: isCorrect };
+      if (!isCorrect) {
+        const idx = state.mistakes.findIndex((m) => m.id === q.id);
+        const item = {
+          id: q.id,
+          part: q.part,
+          question: q.question || q.prompt,
+          options: q.options,
+          correct: q.correct,
+          userSelected: selectedIdx,
+          explanation: q.explanation,
+        };
+        if (idx >= 0) state.mistakes[idx] = item;
+        else state.mistakes.unshift(item);
+      }
+      saveState();
+    }
+
+    // =========================================================================
+    // WEB SPEECH API
+    // =========================================================================
+    function initVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const load = () => {
+        const all = window.speechSynthesis.getVoices();
+        const en = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+        availableVoices = en.length ? en : all;
+        if (!selectedVoiceURI && availableVoices.length) {
+          const pref = availableVoices.find((v) => v.lang === "en-US") || availableVoices[0];
+          selectedVoiceURI = pref.voiceURI;
+        }
+        if (activeTab === "listening") renderListening();
+      };
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function stopSpeech() {
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      isSpeaking = false;
+      activeAudioId = null;
+      if (activeTab === "listening") renderListening();
+    }
+
+    function speakText(text, audioId = null, pitch = 1.0) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = speechRate;
+        u.pitch = pitch;
+        const v = availableVoices.find((item) => item.voiceURI === selectedVoiceURI);
+        if (v) u.voice = v;
+        isSpeaking = true;
+        activeAudioId = audioId;
+        if (activeTab === "listening") renderListening();
+        u.onend = u.onerror = () => {
+          isSpeaking = false;
+          activeAudioId = null;
+          if (activeTab === "listening") renderListening();
+        };
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function speakLines(lines, audioId) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        isSpeaking = true;
+        activeAudioId = audioId;
+        renderListening();
+        let i = 0;
+        const next = () => {
+          if (!isSpeaking || activeAudioId !== audioId || i >= lines.length) {
+            isSpeaking = false;
+            activeAudioId = null;
+            if (activeTab === "listening") renderListening();
+            return;
+          }
+          const line = lines[i];
+          const u = new SpeechSynthesisUtterance(line.text);
+          u.lang = "en-US";
+          u.rate = speechRate;
+          u.pitch = line.pitch || 1.0;
+          const v = availableVoices.find((item) => item.voiceURI === selectedVoiceURI);
+          if (v) u.voice = v;
+          u.onend = () => { i++; next(); };
+          u.onerror = () => {
+            isSpeaking = false;
+            activeAudioId = null;
+            if (activeTab === "listening") renderListening();
+          };
+          window.speechSynthesis.speak(u);
+        };
+        next();
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      stopSpeech();
+      activeTab = tab;
+      document.querySelectorAll("main section").forEach((s) => s.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      renderActiveTab();
+      window.scrollTo({ top: 0 });
+    }
+
+    function renderActiveTab() {
+      if (activeTab === "overview") renderOverview();
+      else if (activeTab === "listening") renderListening();
+      else if (activeTab === "reading") renderReading();
+      else if (activeTab === "vocab") renderVocab();
+      else if (activeTab === "reference") renderReference();
+    }
+
+    // =========================================================================
+    // TAB 1: OVERVIEW & 4-WEEK STUDY PLAN
+    // =========================================================================
+    function renderOverview() {
+      const el = document.getElementById("tab-overview");
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exam = new Date(state.examDate + "T00:00:00");
+      const daysLeft = Math.max(0, Math.ceil((exam - today) / 86400000));
+
+      const totalTasks = STUDY_PLAN.reduce((s, w) => s + w.tasks.length, 0);
+      const doneTasks = state.completedTasks.length;
+      const planPct = Math.round((doneTasks / totalTasks) * 100);
+
+      const ansArr = Object.values(state.answers);
+      const correctAns = ansArr.filter((a) => a.correct).length;
+      const accPct = ansArr.length ? Math.round((correctAns / ansArr.length) * 100) : 0;
+
+      const masteredCount = Object.values(state.vocabMastered).filter(Boolean).length;
+
+      el.innerHTML = `
+        <div class="surface goal-bar">
+          <div class="goal-controls">
+            <label class="field-inline">
+              <span>เป้าหมายคะแนน</span>
+              <input type="number" class="input mono" style="width: 76px;" min="300" max="990" step="5" value="${state.targetScore}" onchange="updateTargetScore(this.value)" />
+            </label>
+            <label class="field-inline">
+              <span>วันสอบ</span>
+              <input type="date" class="input mono" value="${state.examDate}" onchange="updateExamDate(this.value)" />
+            </label>
+          </div>
+          <div class="text-sm muted">
+            เหลือเวลาอีก <span class="mono" style="color:var(--ink); font-weight:500;">${daysLeft}</span> วัน
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <div class="kpi-label">วันคงเหลือ</div>
+            <div class="kpi-value">${daysLeft}</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">ความคืบหน้าแผน</div>
+            <div class="kpi-value">${planPct}%</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">ความแม่นยำ</div>
+            <div class="kpi-value">${ansArr.length ? accPct + "%" : "—"}</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">คำศัพท์ที่จำได้</div>
+            <div class="kpi-value">${masteredCount}/${VOCAB_LIST.length}</div>
+          </div>
+        </div>
+
+        <div>
+          <h2>แผนการเรียนด้วยตัวเอง 4 สัปดาห์</h2>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            ${STUDY_PLAN.map((w) => {
+              const isCollapsed = !!collapsedWeeks[w.week];
+              const wDone = w.tasks.filter((t) => state.completedTasks.includes(t.id)).length;
+              return `
+                <div class="week-block">
+                  <button class="week-header ${isCollapsed ? "collapsed" : ""}" onclick="toggleWeek(${w.week})">
+                    <span style="display:flex; align-items:center; gap:8px; font-weight:500; font-size:14px;">
+                      ${isCollapsed ? ICONS.chevronRight : ICONS.chevronDown}
+                      <span>${w.title}</span>
+                    </span>
+                    <span class="mono text-xs muted">${wDone}/${w.tasks.length}</span>
+                  </button>
+                  ${
+                    isCollapsed
+                      ? ""
+                      : `<ul class="task-list">
+                          ${w.tasks
+                            .map((t) => {
+                              const checked = state.completedTasks.includes(t.id);
+                              return `
+                                <li class="task-item">
+                                  <label class="task-label">
+                                    <input type="checkbox" class="task-checkbox" ${checked ? "checked" : ""} onchange="toggleTask('${t.id}')" />
+                                    <span class="text-sm ${checked ? "task-done" : ""}">
+                                      <span class="mono text-xs muted" style="margin-right:8px;">${t.day}</span>${t.text}
+                                    </span>
+                                  </label>
+                                  <button class="btn-ghost btn-sm" onclick="switchTab('${t.tab}')">เปิด</button>
+                                </li>
+                              `;
+                            })
+                            .join("")}
+                        </ul>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>ข้อมูลทั้งหมดบันทึกไว้ในเบราว์เซอร์ของคุณ</span>
+          <div>
+            ${
+              confirmingReset
+                ? `<span class="reset-confirm">
+                    <span class="text-danger">ยืนยันการล้างข้อมูลทั้งหมด?</span>
+                    <button class="btn btn-sm" onclick="cancelReset()">ยกเลิก</button>
+                    <button class="btn btn-sm btn-primary" onclick="executeReset()">ยืนยัน</button>
+                  </span>`
+                : `<button class="btn-ghost btn-sm" onclick="askReset()">รีเซ็ตข้อมูล</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTargetScore(val) {
+      const n = Math.min(990, Math.max(10, Number(val) || 750));
+      state.targetScore = n;
+      saveState();
+      renderOverview();
+    }
+
+    function updateExamDate(val) {
+      if (!val) return;
+      state.examDate = val;
+      saveState();
+      renderOverview();
+    }
+
+    function toggleWeek(w) {
+      collapsedWeeks[w] = !collapsedWeeks[w];
+      renderOverview();
+    }
+
+    function toggleTask(id) {
+      const idx = state.completedTasks.indexOf(id);
+      if (idx >= 0) state.completedTasks.splice(idx, 1);
+      else state.completedTasks.push(id);
+      saveState();
+      renderOverview();
+    }
+
+    function askReset() {
+      confirmingReset = true;
+      renderOverview();
+    }
+
+    function cancelReset() {
+      confirmingReset = false;
+      renderOverview();
+    }
+
+    function executeReset() {
+      state = getDefaultState();
+      confirmingReset = false;
+      openTranscripts = {};
+      timedAnswers = {};
+      timedSubmitted = false;
+      saveState();
+      renderOverview();
+    }
+
+    // =========================================================================
+    // TAB 2: LISTENING (PART 2, 3, 4)
+    // =========================================================================
+    function renderListening() {
+      const el = document.getElementById("tab-listening");
+
+      const voiceOpts = availableVoices.length
+        ? availableVoices.map((v) => `<option value="${v.voiceURI}" ${v.voiceURI === selectedVoiceURI ? "selected" : ""}>${v.name} (${v.lang})</option>`).join("")
+        : `<option value="">Default English Voice</option>`;
+
+      const showP2 = listeningFilter === "all" || listeningFilter === "part2";
+      const showP3 = listeningFilter === "all" || listeningFilter === "part3";
+      const showP4 = listeningFilter === "all" || listeningFilter === "part4";
+
+      let html = `
+        <div class="sub-bar">
+          <div class="sub-links">
+            <button class="sub-link ${listeningFilter === "all" ? "active" : ""}" onclick="setListeningFilter('all')">ทั้งหมด (18)</button>
+            <button class="sub-link ${listeningFilter === "part2" ? "active" : ""}" onclick="setListeningFilter('part2')">Part 2 (6)</button>
+            <button class="sub-link ${listeningFilter === "part3" ? "active" : ""}" onclick="setListeningFilter('part3')">Part 3 (6)</button>
+            <button class="sub-link ${listeningFilter === "part4" ? "active" : ""}" onclick="setListeningFilter('part4')">Part 4 (6)</button>
+          </div>
+          <span class="mono text-xs muted">${isSpeaking ? "กำลังเล่นเสียง..." : "พร้อมเล่นเสียง"}</span>
+        </div>
+
+        <div class="audio-bar">
+          <div class="audio-group">
+            <span class="text-xs muted">ความเร็ว</span>
+            ${[0.85, 1.0, 1.15]
+              .map((r) => `<button class="speed-btn ${speechRate === r ? "active" : ""}" onclick="setRate(${r})">${r}x</button>`)
+              .join("")}
+          </div>
+          <div class="audio-group">
+            <span class="text-xs muted">เสียง</span>
+            <select class="select" style="max-width:210px;" onchange="setVoice(this.value)">${voiceOpts}</select>
+            ${isSpeaking ? `<button class="btn btn-sm" onclick="stopSpeech()">${ICONS.stop} หยุด</button>` : ""}
+          </div>
+        </div>
+      `;
+
+      if (showP2) {
+        html += `<div style="display:flex; flex-direction:column; gap:14px;">
+          <h2>Part 2 — Question-Response</h2>
+          ${LISTENING_PART2.map((q, idx) => {
+            const ans = state.answers[q.id];
+            const playing = isSpeaking && activeAudioId === q.id;
+            const showScript = !!openTranscripts[q.id] || !!ans;
+            return `
+              <div class="q-card">
+                <div class="q-meta">
+                  <span class="mono">P2-${String(idx + 1).padStart(2, "0")}</span>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn btn-sm ${playing ? "btn-primary" : ""}" onclick="playPart2('${q.id}')">
+                      ${playing ? ICONS.stop + " หยุด" : ICONS.play + " เล่นเสียง"}
+                    </button>
+                    <button class="btn btn-sm" onclick="replayPart2('${q.id}')">${ICONS.replay} ฟังซ้ำ</button>
+                  </div>
+                </div>
+                ${
+                  showScript
+                    ? `<p class="q-text">${q.prompt}</p>`
+                    : `<p class="text-sm muted" style="margin:0 0 14px 0;">กดเล่นเสียงเพื่อฟังคำถามและตัวเลือก A, B, C (ซ่อนข้อความเหมือนข้อสอบจริง)</p>`
+                }
+                <div class="options-list">
+                  ${q.options
+                    .map((opt, oi) => {
+                      const letter = ["A", "B", "C"][oi];
+                      let cls = "";
+                      if (ans) {
+                        if (oi === q.correct) cls = "correct";
+                        else if (oi === ans.selected) cls = "wrong";
+                      }
+                      return `
+                        <button class="option-btn ${cls}" onclick="answerPart2('${q.id}', ${oi})">
+                          <span class="option-letter">${letter}</span>
+                          <span>${showScript ? opt : "ตัวเลือก " + letter}</span>
+                        </button>
+                      `;
+                    })
+                    .join("")}
+                </div>
+                ${
+                  ans
+                    ? `<div style="margin-top:12px;">
+                        <button class="btn-ghost btn-sm" onclick="toggleTranscript('${q.id}')">
+                          ${openTranscripts[q.id] ? "ซ่อนคำอธิบาย" : "ดูสคริปต์และคำอธิบาย"}
+                        </button>
+                        ${
+                          openTranscripts[q.id]
+                            ? `<div class="explanation-box ${ans.correct ? "is-correct" : "is-wrong"}">
+                                <strong>${ans.correct ? "ถูกต้อง" : "ยังไม่ถูก"}</strong> — ${q.explanation}
+                              </div>`
+                            : ""
+                        }
+                      </div>`
+                    : ""
+                }
+              </div>
+            `;
+          }).join("")}
+        </div>`;
+      }
+
+      if (showP3) {
+        html += `<div style="display:flex; flex-direction:column; gap:18px;">
+          <h2>Part 3 — Conversations</h2>
+          ${LISTENING_PART3.map((set) => renderListeningSet(set, "part3")).join("")}
+        </div>`;
+      }
+
+      if (showP4) {
+        html += `<div style="display:flex; flex-direction:column; gap:18px;">
+          <h2>Part 4 — Talks</h2>
+          ${LISTENING_PART4.map((set) => renderListeningSet(set, "part4")).join("")}
+        </div>`;
+      }
+
+      el.innerHTML = html;
+    }
+
+    function renderListeningSet(set, type) {
+      const playing = isSpeaking && activeAudioId === set.id;
+      const showScript = !!openTranscripts[set.id];
+      return `
+        <div class="q-card" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="q-meta" style="margin-bottom:0; padding-bottom:12px; border-bottom:1px solid var(--border);">
+            <span style="color:var(--ink); font-weight:500; font-size:14px;">${set.title}</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm ${playing ? "btn-primary" : ""}" onclick="playSet('${set.id}', '${type}')">
+                ${playing ? ICONS.stop + " หยุด" : ICONS.play + " เล่นบทพูด"}
+              </button>
+              <button class="btn btn-sm" onclick="toggleTranscript('${set.id}')">
+                ${showScript ? "ซ่อนสคริปต์" : "ดูสคริปต์"}
+              </button>
+            </div>
+          </div>
+
+          ${
+            showScript
+              ? `<div class="transcript-box">
+                  ${set.lines.map((l) => `<div style="margin-bottom:6px;"><strong>${l.speaker}:</strong> ${l.text}</div>`).join("")}
+                </div>`
+              : ""
+          }
+
+          ${set.questions
+            .map((q, qi) => {
+              const ans = state.answers[q.id];
+              return `
+                <div style="padding-top:12px; border-top:1px solid var(--border);">
+                  <p class="q-text"><span class="mono muted" style="margin-right:8px;">${qi + 1}.</span>${q.question}</p>
+                  <div class="options-list">
+                    ${q.options
+                      .map((opt, oi) => {
+                        const letter = ["A", "B", "C", "D"][oi];
+                        let cls = "";
+                        if (ans) {
+                          if (oi === q.correct) cls = "correct";
+                          else if (oi === ans.selected) cls = "wrong";
+                        }
+                        return `
+                          <button class="option-btn ${cls}" onclick="answerSet('${set.id}', '${q.id}', ${oi}, '${type}')">
+                            <span class="option-letter">${letter}</span>
+                            <span>${opt}</span>
+                          </button>
+                        `;
+                      })
+                      .join("")}
+                  </div>
+                  ${
+                    ans
+                      ? `<div class="explanation-box ${ans.correct ? "is-correct" : "is-wrong"}">
+                          <strong>${ans.correct ? "ถูกต้อง" : "ยังไม่ถูก"}</strong> — ${q.explanation}
+                        </div>`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    function setListeningFilter(f) {
+      stopSpeech();
+      listeningFilter = f;
+      renderListening();
+    }
+
+    function setRate(r) {
+      speechRate = r;
+      renderListening();
+    }
+
+    function setVoice(uri) {
+      selectedVoiceURI = uri;
+    }
+
+    function toggleTranscript(id) {
+      openTranscripts[id] = !openTranscripts[id];
+      renderListening();
+    }
+
+    function playPart2(id) {
+      if (isSpeaking && activeAudioId === id) {
+        stopSpeech();
+        return;
+      }
+      replayPart2(id);
+    }
+
+    function replayPart2(id) {
+      const q = LISTENING_PART2.find((x) => x.id === id);
+      if (!q) return;
+      speakLines(
+        [
+          { text: q.prompt, pitch: 1.05 },
+          { text: "A. " + q.options[0], pitch: 0.95 },
+          { text: "B. " + q.options[1], pitch: 0.95 },
+          { text: "C. " + q.options[2], pitch: 0.95 },
+        ],
+        id
+      );
+    }
+
+    function playSet(setId, type) {
+      if (isSpeaking && activeAudioId === setId) {
+        stopSpeech();
+        return;
+      }
+      const list = type === "part3" ? LISTENING_PART3 : LISTENING_PART4;
+      const set = list.find((s) => s.id === setId);
+      if (!set) return;
+      speakLines(set.lines, setId);
+    }
+
+    function answerPart2(id, oi) {
+      const q = LISTENING_PART2.find((x) => x.id === id);
+      if (!q) return;
+      recordAnswer(q, oi);
+      openTranscripts[id] = true;
+      renderListening();
+    }
+
+    function answerSet(setId, qId, oi, type) {
+      const list = type === "part3" ? LISTENING_PART3 : LISTENING_PART4;
+      const set = list.find((s) => s.id === setId);
+      if (!set) return;
+      const q = set.questions.find((x) => x.id === qId);
+      if (!q) return;
+      recordAnswer(q, oi);
+      renderListening();
+    }
+
+    // =========================================================================
+    // TAB 3: READING (PART 5, 6, 7 & MINI TIMED TEST)
+    // =========================================================================
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimedCountdown() {
+      if (timedRunning) return;
+      timedRunning = true;
+      timedInterval = setInterval(() => {
+        if (timedRemaining > 0) {
+          timedRemaining--;
+          const tEl = document.getElementById("timed-clock");
+          if (tEl) tEl.textContent = formatMMSS(timedRemaining);
+        } else {
+          submitTimedTest();
+        }
+      }, 1000);
+      renderReading();
+    }
+
+    function pauseTimedCountdown() {
+      clearInterval(timedInterval);
+      timedRunning = false;
+      renderReading();
+    }
+
+    function renderReading() {
+      const el = document.getElementById("tab-reading");
+
+      let html = `
+        <div class="sub-bar">
+          <div class="sub-links">
+            <button class="sub-link ${readingSub === "part5" ? "active" : ""}" onclick="setReadingSub('part5')">Part 5 (10)</button>
+            <button class="sub-link ${readingSub === "part6" ? "active" : ""}" onclick="setReadingSub('part6')">Part 6 (8)</button>
+            <button class="sub-link ${readingSub === "part7" ? "active" : ""}" onclick="setReadingSub('part7')">Part 7 (7)</button>
+            <button class="sub-link ${readingSub === "timed" ? "active" : ""}" onclick="setReadingSub('timed')">Mini Timed Test (10)</button>
+          </div>
+        </div>
+      `;
+
+      if (readingSub === "part5") {
+        html += `<div style="display:flex; flex-direction:column; gap:14px;">
+          ${READING_PART5.map((q, i) => renderReadingCard(q, i + 1, false)).join("")}
+        </div>`;
+      } else if (readingSub === "part6") {
+        html += `<div style="display:flex; flex-direction:column; gap:28px;">
+          ${READING_PART6.map((p) => {
+            const body = p.bodyParts
+              .map((seg) => (seg.startsWith("[") ? `<span class="blank-marker">${seg}</span>` : seg))
+              .join("");
+            return `
+              <div>
+                <h2 style="margin-bottom:10px;">${p.title}</h2>
+                <div class="passage-box">
+                  <div class="passage-header mono">${p.header.replace(/\n/g, "<br/>")}</div>
+                  <div class="passage-body">${body}</div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  ${p.questions.map((q, i) => renderReadingCard(q, i + 1, false)).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>`;
+      } else if (readingSub === "part7") {
+        html += `<div style="display:flex; flex-direction:column; gap:28px;">
+          ${READING_PART7.map((p) => `
+            <div>
+              <h2 style="margin-bottom:10px;">${p.title}</h2>
+              <div class="passage-box">
+                <div class="passage-header mono">${p.header.replace(/\n/g, "<br/>")}</div>
+                <div class="passage-body">${p.body}</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                ${p.questions.map((q, i) => renderReadingCard(q, i + 1, false)).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>`;
+      } else if (readingSub === "timed") {
+        const answered = Object.keys(timedAnswers).length;
+        const score = timedSubmitted
+          ? TIMED_TEST_QUESTIONS.filter((q) => timedAnswers[q.id] === q.correct).length
+          : 0;
+
+        html += `
+          <div class="surface" style="padding:16px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="font-weight:500; font-size:14px;">Mini Timed Test — 10 ข้อผสม (Part 5–7)</div>
+              <div class="text-xs muted">เวลา 10:00 นาที ตรวจคะแนนเมื่อกดส่งคำตอบ</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="mono" id="timed-clock" style="display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:500;">
+                ${ICONS.clock} ${formatMMSS(timedRemaining)}
+              </span>
+              ${
+                !timedSubmitted
+                  ? `${timedRunning
+                      ? `<button class="btn btn-sm" onclick="pauseTimedCountdown()">พักเวลา</button>`
+                      : `<button class="btn btn-sm" onclick="startTimedCountdown()">เริ่มจับเวลา</button>`
+                    }
+                    <button class="btn btn-sm btn-primary" onclick="submitTimedTest()">ส่งคำตอบ (${answered}/10)</button>`
+                  : `<span class="mono text-sm" style="font-weight:600;">คะแนน ${score}/10</span>
+                     <button class="btn btn-sm" onclick="resetTimedTest()">ทำใหม่</button>`
+              }
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            ${TIMED_TEST_QUESTIONS.map((q, i) => renderReadingCard(q, i + 1, true)).join("")}
+          </div>
+        `;
+      }
+
+      el.innerHTML = html;
+    }
+
+    function renderReadingCard(q, num, isTimed) {
+      const ans = isTimed
+        ? timedSubmitted
+          ? { selected: timedAnswers[q.id], correct: timedAnswers[q.id] === q.correct }
+          : null
+        : state.answers[q.id];
+      const tempSel = isTimed ? timedAnswers[q.id] : undefined;
+
+      return `
+        <div class="q-card">
+          <div class="q-meta">
+            <span class="mono">${q.part} · ข้อ ${num}</span>
+          </div>
+          <p class="q-text">${q.question}</p>
+          <div class="options-list">
+            ${q.options
+              .map((opt, oi) => {
+                const letter = ["A", "B", "C", "D"][oi];
+                let cls = "";
+                if (isTimed && !timedSubmitted) {
+                  if (tempSel === oi) cls = "selected";
+                } else if (ans) {
+                  if (oi === q.correct) cls = "correct";
+                  else if (oi === ans.selected) cls = "wrong";
+                }
+                const fn = isTimed ? `selectTimed('${q.id}', ${oi})` : `answerReading('${q.id}', ${oi})`;
+                return `
+                  <button class="option-btn ${cls}" onclick="${fn}">
+                    <span class="option-letter">${letter}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+          ${
+            ans
+              ? `<div class="explanation-box ${ans.correct ? "is-correct" : "is-wrong"}">
+                  <strong>${ans.correct ? "ถูกต้อง" : "ยังไม่ถูก"}</strong> — ${q.explanation}
+                </div>`
+              : ""
+          }
+        </div>
+      `;
+    }
+
+    function setReadingSub(sub) {
+      readingSub = sub;
+      renderReading();
+    }
+
+    function findReadingQ(id) {
+      let q = READING_PART5.find((x) => x.id === id);
+      if (q) return q;
+      for (const p of READING_PART6) {
+        q = p.questions.find((x) => x.id === id);
+        if (q) return q;
+      }
+      for (const p of READING_PART7) {
+        q = p.questions.find((x) => x.id === id);
+        if (q) return q;
+      }
+      return null;
+    }
+
+    function answerReading(id, oi) {
+      const q = findReadingQ(id);
+      if (!q) return;
+      recordAnswer(q, oi);
+      renderReading();
+    }
+
+    function selectTimed(id, oi) {
+      if (timedSubmitted) return;
+      if (!timedRunning) startTimedCountdown();
+      timedAnswers[id] = oi;
+      renderReading();
+    }
+
+    function submitTimedTest() {
+      clearInterval(timedInterval);
+      timedRunning = false;
+      timedSubmitted = true;
+      TIMED_TEST_QUESTIONS.forEach((q) => {
+        if (timedAnswers[q.id] !== undefined) {
+          recordAnswer(q, timedAnswers[q.id]);
+        }
+      });
+      renderReading();
+    }
+
+    function resetTimedTest() {
+      clearInterval(timedInterval);
+      timedRunning = false;
+      timedSubmitted = false;
+      timedAnswers = {};
+      timedRemaining = 600;
+      renderReading();
+    }
+
+    // =========================================================================
+    // TAB 4: VOCABULARY (36 ESSENTIAL WORDS)
+    // =========================================================================
+    function refreshVocabList() {
+      vocabFiltered = VOCAB_LIST.filter((v) => {
+        const catOk = vocabCat === "ทั้งหมด" || v.category === vocabCat;
+        const unmOk = !vocabUnmasteredOnly || !state.vocabMastered[v.id];
+        return catOk && unmOk;
+      });
+      if (vocabIdx >= vocabFiltered.length) vocabIdx = 0;
+      vocabRevealed = false;
+    }
+
+    function renderVocab() {
+      const el = document.getElementById("tab-vocab");
+      const masteredCount = Object.values(state.vocabMastered).filter(Boolean).length;
+
+      let content = "";
+
+      if (vocabFiltered.length === 0) {
+        content = `
+          <div class="surface" style="padding:40px 20px; text-align:center;">
+            <div class="text-sm muted">ไม่มีคำศัพท์ในตัวกรองที่เลือก</div>
+            <button class="btn btn-sm" style="margin-top:12px;" onclick="resetVocabFilter()">แสดงทั้งหมด</button>
+          </div>
+        `;
+      } else if (vocabView === "card") {
+        const item = vocabFiltered[vocabIdx];
+        const isMastered = !!state.vocabMastered[item.id];
+        content = `
+          <div style="display:flex; align-items:center; justify-content:space-between;" class="text-xs muted">
+            <span class="mono">${vocabIdx + 1} / ${vocabFiltered.length}</span>
+            <span>${item.category} · ${isMastered ? "จำได้แล้ว" : "ยังไม่จำ"}</span>
+          </div>
+
+          <div class="flashcard" onclick="toggleVocabReveal()">
+            <div>
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                <div>
+                  <h3 class="word-main">${item.word}</h3>
+                  <div class="word-phonetic">${item.pos} &nbsp; ${item.phonetic}</div>
+                </div>
+                <button class="btn btn-sm" onclick="event.stopPropagation(); speakText('${item.word.replace(/'/g, "\\'")}')">
+                  ${ICONS.audio} ฟังเสียง
+                </button>
+              </div>
+
+              ${
+                vocabRevealed
+                  ? `<hr class="card-divider" />
+                     <div style="display:flex; flex-direction:column; gap:12px;">
+                       <div style="font-size:18px; font-weight:500;">${item.meaning}</div>
+                       <div style="font-size:14px;">
+                         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                           <span>${item.example}</span>
+                           <button class="btn-ghost btn-sm" onclick="event.stopPropagation(); speakText('${item.example.replace(/'/g, "\\'")}')">${ICONS.audio}</button>
+                         </div>
+                         <div class="text-sm muted" style="margin-top:4px;">${item.thExample}</div>
+                       </div>
+                     </div>`
+                  : `<div class="text-xs muted" style="margin-top:48px;">คลิกที่การ์ด หรือกด Space เพื่อดูคำแปลและตัวอย่างประโยค</div>`
+              }
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="display:flex; gap:8px;">
+              <button class="btn" onclick="markVocab('${item.id}', false)">ทบทวนอีกครั้ง</button>
+              <button class="btn btn-primary" onclick="markVocab('${item.id}', true)">${ICONS.check} จำได้แล้ว</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" onclick="navVocab(-1)">${ICONS.left} ก่อนหน้า</button>
+              <button class="btn btn-sm" onclick="navVocab(1)">ถัดไป ${ICONS.right}</button>
+            </div>
+          </div>
+
+          <div class="text-xs muted">คีย์ลัด: Space แสดงคำแปล · ลูกศรซ้าย/ขวา เปลี่ยนคำ</div>
+        `;
+      } else {
+        content = `
+          <div style="overflow-x:auto;">
+            <table class="minimal-table">
+              <thead>
+                <tr>
+                  <th>คำศัพท์</th>
+                  <th>ความหมาย</th>
+                  <th>ตัวอย่างประโยค</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${vocabFiltered
+                  .map((item) => {
+                    const isM = !!state.vocabMastered[item.id];
+                    return `
+                      <tr>
+                        <td style="white-space:nowrap;">
+                          <div style="font-weight:500;">${item.word} <span class="muted text-xs">${item.pos}</span></div>
+                          <div class="mono text-xs muted">${item.phonetic}</div>
+                        </td>
+                        <td>${item.meaning}</td>
+                        <td>
+                          <div>${item.example}</div>
+                          <div class="text-xs muted">${item.thExample}</div>
+                        </td>
+                        <td style="white-space:nowrap;">
+                          <button class="btn btn-sm ${isM ? "btn-primary" : ""}" onclick="markVocab('${item.id}', ${!isM}, false)">
+                            ${isM ? "จำได้แล้ว" : "ยังไม่จำ"}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="sub-bar">
+          <div class="sub-links">
+            ${VOCAB_CATEGORIES.map(
+              (c) => `<button class="sub-link ${vocabCat === c ? "active" : ""}" onclick="setVocabCat('${c}')">${c}</button>`
+            ).join("")}
+          </div>
+          <span class="mono text-xs muted">จำได้แล้ว ${masteredCount}/${VOCAB_LIST.length}</span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <label class="field-inline" style="cursor:pointer;">
+            <input type="checkbox" class="task-checkbox" style="margin-top:0;" ${vocabUnmasteredOnly ? "checked" : ""} onchange="toggleUnmasteredOnly()" />
+            <span>แสดงเฉพาะคำที่ยังไม่จำ</span>
+          </label>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm ${vocabView === "card" ? "btn-primary" : ""}" onclick="setVocabView('card')">การ์ด</button>
+            <button class="btn btn-sm ${vocabView === "table" ? "btn-primary" : ""}" onclick="setVocabView('table')">ตาราง</button>
+          </div>
+        </div>
+
+        ${content}
+      `;
+    }
+
+    function setVocabCat(c) {
+      vocabCat = c;
+      refreshVocabList();
+      renderVocab();
+    }
+
+    function toggleUnmasteredOnly() {
+      vocabUnmasteredOnly = !vocabUnmasteredOnly;
+      refreshVocabList();
+      renderVocab();
+    }
+
+    function resetVocabFilter() {
+      vocabCat = "ทั้งหมด";
+      vocabUnmasteredOnly = false;
+      refreshVocabList();
+      renderVocab();
+    }
+
+    function setVocabView(v) {
+      vocabView = v;
+      renderVocab();
+    }
+
+    function toggleVocabReveal() {
+      vocabRevealed = !vocabRevealed;
+      renderVocab();
+    }
+
+    function navVocab(dir) {
+      if (!vocabFiltered.length) return;
+      vocabIdx = (vocabIdx + dir + vocabFiltered.length) % vocabFiltered.length;
+      vocabRevealed = false;
+      renderVocab();
+    }
+
+    function markVocab(id, mastered, advance = true) {
+      state.vocabMastered[id] = mastered;
+      saveState();
+      if (vocabUnmasteredOnly) {
+        refreshVocabList();
+      } else if (advance && vocabView === "card" && vocabFiltered.length > 1) {
+        vocabIdx = (vocabIdx + 1) % vocabFiltered.length;
+        vocabRevealed = false;
+      }
+      renderVocab();
+    }
+
+    // Keyboard shortcuts for Vocab flashcards
+    document.addEventListener("keydown", (e) => {
+      if (activeTab !== "vocab" || vocabView !== "card" || !vocabFiltered.length) return;
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        toggleVocabReveal();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        navVocab(1);
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        navVocab(-1);
+      }
+    });
+
+    // =========================================================================
+    // TAB 5: REFERENCE NOTES & MISTAKE LOG
+    // =========================================================================
+    function renderReference() {
+      const el = document.getElementById("tab-reference");
+
+      let content = "";
+
+      if (refSub === "mistakes") {
+        if (state.mistakes.length === 0) {
+          content = `
+            <div class="surface" style="padding:48px 24px; text-align:center;">
+              <div style="font-weight:500; margin-bottom:4px;">ยังไม่มีข้อที่ตอบผิด</div>
+              <div class="text-sm muted">เมื่อตอบผิดในหน้าฝึกฟังหรือฝึกอ่าน ระบบจะเก็บมารวมไว้ที่นี่เพื่อทบทวน</div>
+            </div>
+          `;
+        } else {
+          content = `
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              ${state.mistakes
+                .map((m) => {
+                  const isRetrying = retryingMistakeId === m.id;
+                  const letters = ["A", "B", "C", "D"];
+                  return `
+                    <div class="q-card">
+                      <div class="q-meta">
+                        <span class="mono">${m.part} · ${m.id}</span>
+                        <div style="display:flex; gap:8px;">
+                          <button class="btn btn-sm" onclick="toggleRetryMistake('${m.id}')">${isRetrying ? "ยกเลิก" : "ลองทำใหม่"}</button>
+                          <button class="btn-ghost btn-sm" onclick="removeMistake('${m.id}')">ลบออก</button>
+                        </div>
+                      </div>
+                      <p class="q-text">${m.question}</p>
+                      ${
+                        isRetrying
+                          ? `<div class="options-list">
+                              ${m.options
+                                .map((opt, oi) => `
+                                  <button class="option-btn" onclick="submitRetryMistake('${m.id}', ${oi})">
+                                    <span class="option-letter">${letters[oi]}</span>
+                                    <span>${opt}</span>
+                                  </button>
+                                `)
+                                .join("")}
+                            </div>`
+                          : `<div class="text-sm" style="display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
+                              <div class="text-danger">คำตอบที่เลือก: ${letters[m.userSelected]}. ${m.options[m.userSelected]}</div>
+                              <div class="text-success">คำตอบที่ถูก: ${letters[m.correct]}. ${m.options[m.correct]}</div>
+                            </div>
+                            <div class="explanation-box">${m.explanation}</div>`
+                      }
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+        }
+      } else {
+        content = `
+          <div style="display:flex; flex-direction:column; gap:24px;">
+            <div>
+              <h2>1. การแบ่งเวลาพาร์ตอ่าน 75 นาที (100 ข้อ)</h2>
+              <table class="minimal-table">
+                <thead>
+                  <tr><th>พาร์ต</th><th>จำนวนข้อ</th><th>เวลาที่แนะนำ</th><th>แนวทางทำข้อสอบ</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">Part 5</td><td class="mono">30</td><td class="mono">10–12 นาที</td><td>ข้อไวยากรณ์ดูหน้า-หลังช่องว่างแล้วตอบทันที เฉลี่ยข้อละ 20–25 วินาที</td></tr>
+                  <tr><td class="mono">Part 6</td><td class="mono">16</td><td class="mono">8–10 นาที</td><td>บทความละประมาณ 2 นาที ดูบริบทประโยคก่อนหน้าและถัดไป</td></tr>
+                  <tr><td class="mono">Part 7</td><td class="mono">54</td><td class="mono">50–55 นาที</td><td>อ่านคำถามก่อนแล้วสแกนหาคำตอบ เผื่อเวลาให้บทความคู่/สามอย่างน้อย 25 นาที</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h2>2. Suffixes บอกชนิดคำที่พบบ่อย</h2>
+              <table class="minimal-table">
+                <thead>
+                  <tr><th>ชนิดคำ</th><th>คำลงท้าย</th><th>ตัวอย่าง</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Noun (คำนาม)</td><td class="mono">-tion, -ment, -ance/-ence, -ity, -er/-or</td><td>efficiency, agreement, applicant</td></tr>
+                  <tr><td>Verb (คำกริยา)</td><td class="mono">-ize, -ate, -ify, -en</td><td>finalize, allocate, streamline</td></tr>
+                  <tr><td>Adjective (คุณศัพท์)</td><td class="mono">-al, -ive, -ous, -able/-ible, -ful</td><td>relevant, tentative, complimentary</td></tr>
+                  <tr><td>Adverb (กริยาวิเศษณ์)</td><td class="mono">-ly (Adj + ly)</td><td>carefully, significantly, officially</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h2>3. คู่คำเชื่อมและบุพบทที่มักสับสน</h2>
+              <table class="minimal-table">
+                <thead>
+                  <tr><th>ความหมาย</th><th>ตามด้วยประโยค (S + V)</th><th>ตามด้วยคำนาม / V-ing</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>ทั้ง ๆ ที่</td><td class="mono">although, even though</td><td class="mono">despite, in spite of</td></tr>
+                  <tr><td>เพราะว่า</td><td class="mono">because, since, as</td><td class="mono">because of, due to, owing to</td></tr>
+                  <tr><td>ในระหว่าง</td><td class="mono">while</td><td class="mono">during</td></tr>
+                  <tr><td>เวลา (in/on/at)</td><td colspan="2"><span class="mono">at</span> เวลาเป๊ะ (at 2:00 P.M.) · <span class="mono">on</span> วัน/วันที่ (on Monday, on May 14) · <span class="mono">in</span> เดือน/ปี/ช่วงเวลา (in October)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h2>4. เช็กลิสต์กับดัก Part 2 (Question-Response)</h2>
+              <div class="surface" style="padding:16px 20px;">
+                <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:8px; font-size:13.5px;">
+                  <li><strong>คำซ้ำ (Repeated Words):</strong> ตัวเลือกที่ใช้คำซ้ำจากโจทย์มักเป็นตัวลวงมากกว่าคำตอบที่ถูก</li>
+                  <li><strong>คำเสียงคล้าย (Similar Sounds):</strong> ระวังคำพ้องเสียง เช่น <em>launch / lunch</em>, <em>copy / coffee</em>, <em>mail / male</em></li>
+                  <li><strong>คำตอบ Yes/No ในคำถาม Wh-:</strong> คำถาม Who, What, When, Where, Why ไม่สามารถตอบด้วย Yes หรือ No ได้</li>
+                  <li><strong>คำตอบอ้อม (Indirect Answers):</strong> ประโยคอย่าง "I haven't checked yet." หรือ "Ask David." มักเป็นคำตอบที่ถูกต้องในข้อสอบชุดใหม่</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="sub-bar">
+          <div class="sub-links">
+            <button class="sub-link ${refSub === "mistakes" ? "active" : ""}" onclick="setRefSub('mistakes')">ข้อที่ตอบผิด (${state.mistakes.length})</button>
+            <button class="sub-link ${refSub === "cheatsheet" ? "active" : ""}" onclick="setRefSub('cheatsheet')">สรุปย่อก่อนสอบ</button>
+          </div>
+        </div>
+        ${content}
+      `;
+    }
+
+    function setRefSub(s) {
+      refSub = s;
+      retryingMistakeId = null;
+      renderReference();
+    }
+
+    function toggleRetryMistake(id) {
+      retryingMistakeId = retryingMistakeId === id ? null : id;
+      renderReference();
+    }
+
+    function submitRetryMistake(id, oi) {
+      const m = state.mistakes.find((x) => x.id === id);
+      if (!m) return;
+      if (oi === m.correct) {
+        state.answers[id] = { selected: oi, correct: true };
+        state.mistakes = state.mistakes.filter((x) => x.id !== id);
+        retryingMistakeId = null;
+      } else {
+        m.userSelected = oi;
+        retryingMistakeId = null;
+      }
+      saveState();
+      renderReference();
+    }
+
+    function removeMistake(id) {
+      state.mistakes = state.mistakes.filter((x) => x.id !== id);
+      if (retryingMistakeId === id) retryingMistakeId = null;
+      saveState();
+      renderReference();
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      initVoices();
+      refreshVocabList();
+      updateNavMistakeCount();
+      renderOverview();
+    });
+  </script>
+</body>
+</html>
